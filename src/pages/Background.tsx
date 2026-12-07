@@ -16,13 +16,13 @@ const timelineData: TimelineItem[] = [
     period: "2022 - Present",
     title: "Software Engineer, Machine Learning",
     company: "Meta Inc.",
-    description: "Machine learning across models and infrastructure."
+    description: ""
   },
   {
     period: "2018 - 2022",
     title: "Machine Learning Engineer",
     company: "Snap Inc.",
-    description: "Machine learning across models and infrastructure."
+    description: ""
   },
   {
     period: "2013 - 2018",
