@@ -17,15 +17,15 @@ const timelineData: TimelineItem[] = [
     period: "2022 - Present",
     title: "Software Engineer, Machine Learning",
     company: "Meta Inc.",
-    description: "Machine learning for ads, LLMs, and AI safety at MSL.",
-    tags: ["Ads", "LLM", "AI Safety"]
+    description: "Machine learning across models and infrastructure.",
+    tags: ["Machine Learning", "ML Infrastructure"]
   },
   {
     period: "2018 - 2022",
     title: "Machine Learning Engineer",
     company: "Snap Inc.",
-    description: "Built ML models for friending ranking and notification ranking systems.",
-    tags: ["ML Systems", "Ranking Systems"]
+    description: "Machine learning across models and infrastructure.",
+    tags: ["Machine Learning", "ML Systems"]
   },
   {
     period: "2013 - 2018",
@@ -211,11 +211,8 @@ export default function Background() {
         <p className="page-eyebrow">Summary</p>
         <h1 id="about-heading" className="page-title mt-3">About Me</h1>
         <p className="page-lede mt-8">
-          I earned my Ph.D. from the University of Southern California, where my research
-          focused on theoretical optimization problems and algorithmic methods. I have 8
-          years of industry experience spanning product-facing machine learning and LLM work,
-          plus infrastructure, including recommendation systems, ads models, notification
-          optimization, and AI safety.
+          I earned my Ph.D. from the University of Southern California. I have 8 years of
+          industry experience in machine learning, across models and infrastructure.
         </p>
         <p className="home-contact">
           <span className="page-eyebrow">Contact</span>
