@@ -9,7 +9,6 @@ interface TimelineItem {
   title: string;
   company?: string;
   description: string;
-  tags: string[];
 }
 
 const timelineData: TimelineItem[] = [
@@ -17,36 +16,31 @@ const timelineData: TimelineItem[] = [
     period: "2022 - Present",
     title: "Software Engineer, Machine Learning",
     company: "Meta Inc.",
-    description: "Machine learning across models and infrastructure.",
-    tags: ["Machine Learning", "ML Infrastructure"]
+    description: "Machine learning across models and infrastructure."
   },
   {
     period: "2018 - 2022",
     title: "Machine Learning Engineer",
     company: "Snap Inc.",
-    description: "Machine learning across models and infrastructure.",
-    tags: ["Machine Learning", "ML Systems"]
+    description: "Machine learning across models and infrastructure."
   },
   {
     period: "2013 - 2018",
     title: "Ph.D. in Operations Research\nM.S. in Computer Science",
     company: "University of Southern California",
-    description: "Focused on theoretical optimization and algorithmic research",
-    tags: ["Optimization", "Mathematical Modeling", "Research"]
+    description: "Focused on theoretical optimization and algorithmic research"
   },
   {
     period: "2010 - 2013",
     title: "M.A. in Mathematics",
     company: "Indiana University Bloomington",
-    description: "Ph.D dropout",
-    tags: ["Mathematics", "Graduate Study"]
+    description: "Ph.D dropout"
   },
   {
     period: "2006 - 2010",
     title: "B.S. in Mathematics and Applied Mathematics",
     company: "University of Science and Technology of China",
-    description: "",
-    tags: ["Mathematics", "Applied Mathematics"]
+    description: ""
   }
 ];
 
@@ -97,13 +91,6 @@ function TimelineEntry({
         {item.description && (
           <p className="mt-3 max-w-[60ch] text-[0.95rem] leading-relaxed text-[var(--ink-muted)]">{item.description}</p>
         )}
-        <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Tags">
-          {item.tags.map((tag) => (
-            <li key={tag} className="tag">
-              {tag}
-            </li>
-          ))}
-        </ul>
       </div>
     </li>
   );
