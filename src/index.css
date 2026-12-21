@@ -9,47 +9,27 @@
   --font-zh: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', serif;
 }
 
-/* Editorial palette: warm paper, near-black ink, hairline rules, one restrained accent. */
+/* Unified twilight-indigo dark palette matching the lunar horizon, starry sky, and reading pages. */
 :root {
-  --paper: #faf9f6;
-  --paper-elevated: #ffffff;
-  --paper-muted: #f3f1ec;
-  --ink: #1a1a19;
-  --ink-soft: #3b3a37;
-  --ink-muted: #6b6963;
-  --ink-faint: #8f8c85;
-  --rule: #e7e4dd;
-  --rule-strong: #cbc7be;
-  --accent: #9b3b2a;
-  --accent-strong: #7a2c1f;
-  --accent-soft: #f5e9e5;
-  --accent-decoration: #d6a395;
-  --secondary-accent: #3a6f9a;
-  --secondary-accent-soft: #e8eff5;
-  --shadow-soft: 0 1px 2px rgb(26 26 25 / 0.04), 0 8px 24px -12px rgb(26 26 25 / 0.12);
+  --paper: #0b1022;
+  --paper-elevated: #121830;
+  --paper-muted: #18203c;
+  --ink: #f4f1ea;
+  --ink-soft: #d5d9e7;
+  --ink-muted: #9aa3bc;
+  --ink-faint: #757f9c;
+  --rule: rgba(255, 255, 255, 0.11);
+  --rule-strong: rgba(255, 255, 255, 0.22);
+  --accent: #e8b36a;
+  --accent-strong: #f6cd8c;
+  --accent-soft: rgba(232, 179, 106, 0.16);
+  --accent-decoration: rgba(232, 179, 106, 0.48);
+  --secondary-accent: #8cb6da;
+  --secondary-accent-soft: #1a253d;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 28px -12px rgb(0 0 0 / 0.55);
   --radius: 0.625rem;
   --measure: 68ch;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  color-scheme: light;
-}
-
-:root.dark {
-  --paper: #131312;
-  --paper-elevated: #1a1a19;
-  --paper-muted: #222220;
-  --ink: #ecebe7;
-  --ink-soft: #d0cec8;
-  --ink-muted: #a09d96;
-  --ink-faint: #78756f;
-  --rule: #2c2b29;
-  --rule-strong: #46443f;
-  --accent: #e3907b;
-  --accent-strong: #f1ae9c;
-  --accent-soft: #33221e;
-  --accent-decoration: #85503f;
-  --secondary-accent: #8cb6da;
-  --secondary-accent-soft: #1d2731;
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
   color-scheme: dark;
 }
 
@@ -320,89 +300,352 @@ html {
   line-height: 1.5;
 }
 
-/* Homepage: three scroll chapters over a fixed 3D loss surface. */
-/* The scene lives inside <main>; .site-header (z-index 20) sits above main's whole layer. */
+/* Persistent cosmic camera stage shared across About Me, Reading List, and Blog. */
+/* About Me: full lunar horizon with scroll-scrubbed astronaut; Reading List: camera tilts UP to starry sky; Blog: camera tilts DOWN-RIGHT onto the Moon. */
+.site-header {
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+  background: rgba(10, 15, 31, 0.52);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
 .site-main {
   position: relative;
   z-index: 1;
 }
 
-.about-scene,
-.about-scene * {
+.cosmic-backdrop,
+.cosmic-backdrop * {
   pointer-events: none;
 }
 
-.about-scene {
+.cosmic-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
-  animation: about-scene-in 1.2s var(--ease-out) both;
+  overflow: hidden;
+  background: #0a0f20;
 }
 
-@keyframes about-scene-in {
-  from {
-    opacity: 0;
+.cosmic-rig {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, 0, 0) scale(1);
+  transform-origin: 50% 50%;
+  transition: transform 860ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Reading List: camera tilts smoothly UP into the serene starry night sky */
+.cosmic-rig[data-scene='reading'] {
+  transform: translate3d(0, 82vh, 0) scale(1.04);
+}
+
+/* Blog / Blog posts: camera tilts smoothly DOWN-RIGHT onto the pure sculpted Moon surface & craters */
+.cosmic-rig[data-scene='blog'],
+.cosmic-rig[data-scene='blog-detail'] {
+  transform: translate3d(-12vw, -36vh, 0) scale(1.78);
+}
+
+/* Static deep-space starfield canopy joined seamlessly right above the lunar horizon */
+.cosmic-starfield {
+  position: absolute;
+  top: -102vh;
+  right: 0;
+  left: 0;
+  height: 112vh;
+  background: linear-gradient(
+    to bottom,
+    #070b18 0%,
+    #0a1024 42%,
+    #0c1228 78%,
+    #0a0f1f 100%
+  );
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+}
+
+.cosmic-starfield__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cosmic-lunar-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.about-scene__poster,
+.about-scene__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.about-scene__poster {
+  object-fit: cover;
+  object-position: 54% 50%;
+}
+
+@media (max-width: 899px) {
+  .about-scene__poster {
+    object-position: 72% 50%;
   }
+}
+
+/* Atmospheric contrast veils per route (all smooth opacity transitions, zero distraction) */
+.cosmic-veil {
+  position: absolute;
+  inset: 0;
+  transition: background 650ms ease, opacity 650ms ease;
+}
+
+.cosmic-veil[data-scene='about'] {
+  background: radial-gradient(
+    ellipse 48% 92% at 16% 62%,
+    rgba(11, 16, 34, 0.84) 0%,
+    rgba(14, 20, 42, 0.62) 44%,
+    rgba(18, 24, 50, 0.2) 72%,
+    rgba(18, 24, 50, 0) 100%
+  );
+}
+
+.cosmic-veil[data-scene='reading'] {
+  background: linear-gradient(
+    to bottom,
+    rgba(9, 13, 28, 0.34) 0%,
+    rgba(9, 13, 28, 0.44) 60%,
+    rgba(9, 13, 28, 0.62) 100%
+  );
+}
+
+.cosmic-veil[data-scene='blog'] {
+  background: linear-gradient(
+    115deg,
+    rgba(10, 14, 29, 0.8) 0%,
+    rgba(10, 14, 29, 0.68) 54%,
+    rgba(10, 14, 29, 0.52) 100%
+  );
+}
+
+.cosmic-veil[data-scene='blog-detail'] {
+  background: rgba(10, 14, 28, 0.86);
 }
 
 .about-story {
-  display: grid;
+  position: relative;
 }
 
-.about-chapter {
+/* Style C left-edge minimal progress rail */
+.lunar-rail {
+  position: fixed;
+  top: 4.5rem;
+  bottom: 0;
+  left: max(1.1rem, calc((100vw - 72rem) / 2 - 2.25rem));
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  pointer-events: none;
+}
+
+.lunar-rail__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(255, 255, 255, 0.09) 12%,
+    rgba(255, 255, 255, 0.09) 88%,
+    transparent 100%
+  );
+  transform: translateX(-50%);
+}
+
+.lunar-rail__dots {
   position: relative;
   z-index: 1;
   display: flex;
-  min-height: 100svh;
-  align-items: center;
-  padding: 4rem 0;
+  flex-direction: column;
+  gap: 1.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: auto;
 }
 
-.about-chapter--summary {
-  min-height: calc(100svh - 9rem);
-  align-items: flex-start;
-  padding-top: 0;
+.lunar-rail__dot {
+  display: block;
+  width: 0.42rem;
+  height: 0.42rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  transition: transform 220ms var(--ease-out), background-color 220ms ease, box-shadow 220ms ease;
 }
 
-.about-chapter__content {
+.lunar-rail__dot:hover {
+  background: rgba(255, 255, 255, 0.65);
+  transform: scale(1.25);
+}
+
+.lunar-rail__dot--active {
+  background: var(--accent);
+  box-shadow: 0 0 12px 2px rgba(232, 179, 106, 0.65);
+  transform: scale(1.4);
+}
+
+.about-column {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 36rem;
+  max-width: 28.5rem;
+  padding-bottom: clamp(10rem, 24vh, 18rem);
+}
+
+.about-eyebrow {
+  color: var(--accent);
+}
+
+.about-summary {
+  padding-top: clamp(3rem, 11vh, 6.75rem);
+  padding-bottom: clamp(5rem, 13vh, 8.5rem);
+}
+
+.about-experience {
+  padding-top: 1.5rem;
+}
+
+.layout-cosmic[data-scene='about'] .page-title {
+  font-size: clamp(2.85rem, 5.8vw, 4.1rem);
+  text-shadow: 0 2px 24px rgba(7, 11, 24, 0.45);
+}
+
+.layout-cosmic[data-scene='about'] .page-lede {
+  font-family: var(--font-sans);
+  font-size: clamp(1.02rem, 1.45vw, 1.14rem);
+  line-height: 1.7;
+  color: var(--ink-soft);
 }
 
 .about-scroll-hint {
-  margin-top: 4.5rem;
-  color: var(--ink-faint);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin-top: 2.6rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: color 180ms ease;
 }
 
-.about-fallback {
-  margin: 3rem 0 0;
-  max-width: 24rem;
+.about-scroll-hint:hover {
+  color: var(--ink);
 }
 
-.about-fallback svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  background: var(--paper-elevated);
+.about-scroll-hint__arrow {
+  font-size: 1rem;
+  color: var(--ink-muted);
+  animation: lunar-hint-bob 2.4s ease-in-out infinite;
 }
 
-@media (max-width: 799px) {
-  .about-scene {
-    opacity: 0.4;
+@keyframes lunar-hint-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+.layout-cosmic .timeline-item {
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 2.35rem 0;
+  border-top-color: rgba(255, 255, 255, 0.09);
+  opacity: 0.62;
+  transition: opacity 280ms ease;
+}
+
+.layout-cosmic .timeline-item:last-child {
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+}
+
+.layout-cosmic .timeline-item:hover,
+.layout-cosmic .timeline-item--active {
+  opacity: 1;
+}
+
+.layout-cosmic .timeline-item__marker {
+  box-shadow: 0 0 0 4px rgba(11, 16, 34, 0.85);
+}
+
+.layout-cosmic .timeline-item--active .timeline-item__marker {
+  box-shadow:
+    0 0 0 4px rgba(11, 16, 34, 0.85),
+    0 0 12px 1px rgba(232, 179, 106, 0.65);
+}
+
+@media (max-width: 1180px) {
+  .lunar-rail {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .cosmic-veil[data-scene='about'] {
+    background: linear-gradient(
+      180deg,
+      rgba(12, 17, 36, 0.72) 0%,
+      rgba(12, 17, 36, 0.32) 42%,
+      rgba(12, 17, 36, 0.72) 100%
+    );
   }
 
-  .about-chapter:not(.about-chapter--summary) .about-chapter__content {
-    padding: 0.5rem 1.25rem;
-    border: 1px solid var(--rule);
+  .cosmic-rig[data-scene='blog'],
+  .cosmic-rig[data-scene='blog-detail'] {
+    transform: translate3d(-4vw, -22vh, 0) scale(1.48);
+  }
+
+  .about-column {
+    max-width: 34rem;
+    padding-bottom: 12rem;
+  }
+
+  .about-summary {
+    padding-top: 1.25rem;
+    padding-bottom: 3rem;
+    text-shadow: 0 2px 16px rgba(9, 13, 28, 0.85);
+  }
+
+  .about-experience {
+    padding: 1.35rem 1.25rem 1.15rem;
+    border: 1px solid rgba(255, 255, 255, 0.11);
     border-radius: var(--radius);
-    background: color-mix(in srgb, var(--paper) 86%, transparent);
-    backdrop-filter: blur(6px);
+    background: rgba(12, 17, 36, 0.68);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .layout-cosmic .timeline-item {
+    opacity: 0.9;
   }
 }
 
@@ -643,8 +886,7 @@ html {
 }
 
 /* Wealth Lab: hairline panels, tabular figures, serif headline numbers. */
-.wealth-lab { --wealth-loss: #a83a30; display: grid; gap: 2rem; min-width: 0; }
-:root.dark .wealth-lab { --wealth-loss: #f0a194; }
+.wealth-lab { --wealth-loss: #f0a194; display: grid; gap: 2rem; min-width: 0; }
 .wealth-intro { padding: 0 0 0.5rem; }
 .wealth-eyebrow { margin: 0; color: var(--ink-muted); font-family: var(--font-sans); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; line-height: 1.7; text-transform: uppercase; }
 .wealth-title { margin: 0.75rem 0 1.25rem; font-family: var(--font-serif); font-size: clamp(2.5rem, 5.5vw, 3.75rem); font-weight: 400; letter-spacing: -0.025em; line-height: 1.05; }

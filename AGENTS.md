@@ -48,41 +48,47 @@ works on GitHub Pages.
 ## Architecture
 
 The app is a static React single-page application. `src/main.tsx` mounts the app,
-and `src/App.tsx` wires the theme provider, page title updates, router basename,
-and routes.
+and `src/App.tsx` wires page title updates, scroll reset on navigation, router
+basename, and routes.
 
 Routes:
 
-- `/` - About/home page: Summary and Experience (work + education) chapters
-  that reveal on scroll over a fixed React Three Fiber loss-surface scene.
-- `/reading-list` and `/books` - Reading list page.
-- `/blog` - Blog index.
+- `/` - About/home page: unified Summary and continuous Experience (work +
+  education) column scrolling over a full-bleed, scroll-scrubbed lunar walk
+  frame sequence.
+- `/reading-list` and `/books` - Reading list page (backdrop camera pans up to
+  a calm static starry sky).
+- `/blog` - Blog index (backdrop camera pans down-right onto the sculpted Moon
+  surface).
 - `/blog/:postId` - Blog post detail page. `/blog/wealth-lab` renders the
   Wealth Lab withdrawal calculator (fixed returns or historical replay).
 - `/wealth-lab` - Legacy redirect to `/blog/wealth-lab`.
 - `/journey` - Legacy redirect to `/blog`.
 
-All routes render inside `src/components/Layout.tsx`, which owns the shared
-header (name, navigation, theme toggle) and page outlet. The long-form
-Abel-Ruffini post gets a wider `max-w-7xl` main column there.
+All routes render inside `src/components/Layout.tsx`, which owns the persistent
+`CosmicBackdrop` camera stage, shared header (name, navigation), and page
+outlet. The long-form Abel-Ruffini post gets a wider `max-w-7xl` main column
+there.
 
 ## Important Files
 
 ```text
+public/
+└── lunar-frames/                   # 140 WebP frames (frame-000.webp..frame-139.webp) for About scroll scrubbing
+
 src/
 ├── App.tsx                         # Router, basename, title updates, route map
 ├── main.tsx                        # React entry point
-├── index.css                       # Tailwind import, font/color tokens, global and Wealth Lab styles
+├── vite-env.d.ts                   # Vite client asset type reference
+├── index.css                       # Tailwind import, dark cosmic palette tokens, global and Wealth Lab styles
 ├── assets/
 │   └── blog/                       # Blog card/detail images
 ├── components/
 │   ├── about/
-│   │   ├── LossSurfaceScene.tsx    # Lazy-loaded R3F canvas: scroll-driven camera over the loss surface
-│   │   ├── lossSurface.ts          # Surface, contour, and gradient-descent path geometry
-│   │   └── SceneFallback.tsx       # Static 2D figure when WebGL is unavailable
-│   ├── Layout.tsx                  # Main site shell: header, navigation, page outlet
+│   │   └── LunarScrollCanvas.tsx   # Progressive WebP frame-sequence canvas scrubbed by native page scroll
+│   ├── CosmicBackdrop.tsx          # Persistent camera stage (About lunar walk / Reading List stars / Blog Moon)
+│   ├── Layout.tsx                  # Main site shell: cosmic backdrop, header, navigation, page outlet
 │   ├── MarkdownDocument.tsx        # Markdown renderer with KaTeX and proof/Lean blocks
-│   ├── ThemeToggle.tsx             # Light/dark theme provider and toggle
 │   └── WealthChart.tsx             # Interactive portfolio balance chart
 ├── data/wealth-history.ts          # Offline 1996–2025 total returns and CPI sources
 ├── lib/wealth.ts                   # Pure withdrawal simulation and budget solver
@@ -153,23 +159,25 @@ This verifies that every markdown `proof-lean` directive has a matching Lean
 Tailwind CSS v4 is configured through PostCSS. Most styling lives in component
 `className` strings, with shared theme tokens and global styles in `src/index.css`.
 
-The visual language is editorial and minimal: Newsreader serif for titles and
+The visual language is dark twilight editorial: Newsreader serif for titles and
 headings (`font-serif`), Inter for body and UI (`font-sans`), JetBrains Mono for
 code and Lean (`font-mono`), and a Song serif stack for Chinese (`font-zh`), all
-loaded from `@fontsource-variable/*` in `src/main.tsx`. Color comes from the
-`--paper`, `--ink`, `--rule`, and single `--accent` tokens, with light/dark values
-on `:root` and `:root.dark`. Use hairline borders and `--radius` instead of heavy
-shadows, and the shared `.page-title`, `.page-lede`, `.page-eyebrow`, `.tag`, and
-`.text-link` classes for page openers and labels. Respect reduced-motion behavior.
+loaded from `@fontsource-variable/*` in `src/main.tsx`. The site uses a unified
+dark twilight-indigo and warm-gold palette on `:root` (no light/dark toggle).
+Use hairline borders and `--radius` instead of heavy shadows, and the shared
+`.page-title`, `.page-lede`, `.page-eyebrow`, `.tag`, and `.text-link` classes
+for page openers and labels. Respect reduced-motion behavior.
 
-The About page 3D scene uses `three` and `@react-three/fiber` (thick lines
-use Three's own `Line2`; drei is not installed).
-It is lazy-loaded so Three.js stays out of the main bundle. Scroll progress
-comes from Motion's `useScroll` on native page scroll, not an
-inner scroll container. Scene colors are read from the CSS tokens and refresh when the
-theme class changes. Reduced motion renders the scene on demand, with no damping
-or idle rotation. The fixed canvas lives inside `<main>`, so `.site-header`
-stays at a higher z-index and the canvas never takes pointer events.
+The persistent `CosmicBackdrop` in `src/components/Layout.tsx` renders a
+fixed, non-interactive camera stage behind `<main>` and `.site-header`. On `/`,
+`LunarScrollCanvas` progressively preloads 140 WebP frames from
+`public/lunar-frames/` (using `import.meta.env.BASE_URL`), renders `frame-000.webp`
+immediately as poster, and scrubs frames smoothly from Motion's `useScroll` on
+native page scroll with spring damping and subtle desktop pointer parallax.
+Switching to `/reading-list` pans the camera upward to a static starry sky
+canopy; switching to `/blog` or `/blog/:postId` pans down-right onto the
+sculpted Moon surface under a calm reading veil, with ongoing animation paused.
+Reduced motion snaps frames and route poses directly with no damping or parallax.
 
 ## Pull Request Workflow
 
