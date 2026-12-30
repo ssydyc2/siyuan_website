@@ -57,9 +57,8 @@ Routes:
   education) column scrolling over a full-bleed, scroll-scrubbed lunar walk
   frame sequence.
 - `/reading-list` and `/books` - Reading list page (backdrop camera pans up to
-  a calm static starry sky).
-- `/blog` - Blog index (backdrop camera pans down-right onto the sculpted Moon
-  surface).
+  a starry sky that forms a constellation for the current book).
+- `/blog` - Blog index (lunar horizon with an Earth that turns on scroll).
 - `/blog/:postId` - Blog post detail page. `/blog/wealth-lab` renders the
   Wealth Lab withdrawal calculator (fixed returns or historical replay).
 - `/wealth-lab` - Legacy redirect to `/blog/wealth-lab`.
@@ -86,11 +85,18 @@ src/
 ├── components/
 │   ├── about/
 │   │   └── LunarScrollCanvas.tsx   # Progressive WebP frame-sequence canvas scrubbed by native page scroll
+│   ├── scenes/
+│   │   ├── ReadingSky.tsx          # Canvas stars that regroup for each book
+│   │   ├── constellations.ts       # One star figure per book id
+│   │   ├── BlogMoonScene.tsx       # WebGL Moon horizon and scroll-driven Earth
+│   │   ├── shaders.ts / glQuad.ts  # Fragment shaders and the WebGL helper
+│   │   └── earthTexture.ts         # Simplified coastlines painted to a texture
 │   ├── CosmicBackdrop.tsx          # Persistent camera stage (About lunar walk / Reading List stars / Blog Moon)
 │   ├── Layout.tsx                  # Main site shell: cosmic backdrop, header, navigation, page outlet
 │   ├── MarkdownDocument.tsx        # Markdown renderer with KaTeX and proof/Lean blocks
 │   └── WealthChart.tsx             # Interactive portfolio balance chart
 ├── data/wealth-history.ts          # Offline 1996–2025 total returns and CPI sources
+├── lib/random.ts                   # Seeded random numbers for star layouts
 ├── lib/wealth.ts                   # Pure withdrawal simulation and budget solver
 ├── content/
 │   └── blog/                       # Markdown blog source files
@@ -174,10 +180,14 @@ fixed, non-interactive camera stage behind `<main>` and `.site-header`. On `/`,
 `public/lunar-frames/` (using `import.meta.env.BASE_URL`), renders `frame-000.webp`
 immediately as poster, and scrubs frames smoothly from Motion's `useScroll` on
 native page scroll with spring damping and subtle desktop pointer parallax.
-Switching to `/reading-list` pans the camera upward to a static starry sky
-canopy; switching to `/blog` or `/blog/:postId` pans down-right onto the
-sculpted Moon surface under a calm reading veil, with ongoing animation paused.
-Reduced motion snaps frames and route poses directly with no damping or parallax.
+Switching to `/reading-list` pans the camera upward to a starry sky. `Books.tsx` reports the
+book nearest the reader through the outlet context, and `ReadingSky` turns the
+sky and regroups its stars into that book's constellation. Every new book needs
+an entry in `scenes/constellations.ts` under the same id. On `/blog` and
+`/blog/:postId`, `BlogMoonScene` draws a WebGL lunar horizon and an Earth that
+spins with page scroll, under a reading veil. Both scenes stop drawing once they
+settle. Reduced motion snaps frames, constellations, and route poses directly,
+and keeps the Earth still.
 
 ## Pull Request Workflow
 
