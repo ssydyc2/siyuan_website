@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import type { LayoutOutletContext } from '../components/Layout';
 
 type ReadingTopic = 'self-improvement' | 'wealth' | 'happiness';
 type ReadingFilter = 'all' | ReadingTopic;
@@ -158,14 +160,18 @@ function BookTitle({ title, titleZh }: { title: string; titleZh?: string }) {
 
 function BookCard({
   book,
+  isCurrent,
   reduceMotion
 }: {
   book: Book;
+  isCurrent: boolean;
   reduceMotion: boolean;
 }) {
   return (
     <motion.article
       layout={!reduceMotion}
+      data-book-id={book.id}
+      data-current={isCurrent}
       className="reading-book-card grid gap-5 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-10"
       initial={reduceMotion ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
@@ -173,7 +179,7 @@ function BookCard({
       transition={reduceMotion ? { duration: 0 } : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="min-w-0">
-        <h2 className="break-words font-serif text-2xl font-normal leading-tight text-[var(--ink)]">
+        <h2 className="reading-book-title break-words font-serif text-2xl font-normal leading-tight">
           {Array.isArray(book.title)
             ? book.title.map((title, index) => (
                 <span key={title} className={index > 0 ? 'mt-4 block' : 'block'}>
@@ -207,13 +213,59 @@ function BookCard({
   );
 }
 
+/** Tracks which listed book the reader is on, so the sky can follow along. */
+function useCurrentBook(bookIds: string) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const [currentId, setCurrentId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const update = () => {
+      const listed = bookIds.split(' ');
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const scrolled = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      // The focus line slides down the screen so the first and last books both get a turn.
+      const focusY = window.innerHeight * (0.35 + 0.55 * scrolled);
+      let nearest: string | null = null;
+      let nearestDistance = Infinity;
+      listRef.current?.querySelectorAll<HTMLElement>('[data-book-id]').forEach((card) => {
+        const id = card.dataset.bookId;
+        if (!id || !listed.includes(id)) return;
+        const { top, bottom } = card.getBoundingClientRect();
+        const distance = Math.max(top - focusY, focusY - bottom, 0);
+        if (distance < nearestDistance) {
+          nearest = id;
+          nearestDistance = distance;
+        }
+      });
+      setCurrentId(nearest);
+    };
+
+    update();
+    // Filtering animates the cards into place, so measure again once they settle.
+    const settled = window.setTimeout(update, 400);
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.clearTimeout(settled);
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [bookIds]);
+
+  return { listRef, currentId };
+}
+
 export default function Books() {
+  const { setReadingBookId } = useOutletContext<LayoutOutletContext>();
   const [activeFilter, setActiveFilter] = useState<ReadingFilter>('all');
   const reduceMotion = useReducedMotion();
   const prefersReducedMotion = reduceMotion ?? false;
   const filteredBooks = activeFilter === 'all'
     ? books
     : books.filter((book) => book.topics.includes(activeFilter));
+  const { listRef, currentId } = useCurrentBook(filteredBooks.map((book) => book.id).join(' '));
+
+  useEffect(() => setReadingBookId(currentId), [currentId, setReadingBookId]);
 
   return (
     <div className="space-y-14">
@@ -234,12 +286,13 @@ export default function Books() {
           activeFilter={activeFilter}
           onFilterSelect={setActiveFilter}
         />
-        <div className="min-w-0">
+        <div ref={listRef} className="min-w-0">
           <AnimatePresence mode="popLayout" initial={false}>
             {filteredBooks.map((book) => (
               <BookCard
                 key={book.id}
                 book={book}
+                isCurrent={book.id === currentId}
                 reduceMotion={prefersReducedMotion}
               />
             ))}

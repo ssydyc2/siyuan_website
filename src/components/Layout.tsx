@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router-dom';
 import { motion, useMotionValue, useReducedMotion, type MotionValue } from 'motion/react';
 import CosmicBackdrop, { type CosmicSceneMode } from './CosmicBackdrop';
 
 export interface LayoutOutletContext {
   aboutScrollProgress: MotionValue<number>;
+  setReadingBookId: (bookId: string | null) => void;
 }
 
 const navItems = [
@@ -17,6 +18,7 @@ export default function Layout() {
   const { pathname } = useLocation();
   const reduceMotion = useReducedMotion() ?? false;
   const aboutScrollProgress = useMotionValue(0);
+  const [readingBookId, setReadingBookId] = useState<string | null>(null);
 
   const isAboutPage = useMatch('/') !== null;
   const matchReadingList = useMatch('/reading-list');
@@ -41,13 +43,18 @@ export default function Layout() {
   const pageEnterOffsetY = sceneMode === 'reading' ? -14 : sceneMode === 'blog' || sceneMode === 'blog-detail' ? 16 : 10;
 
   const outletContext = useMemo<LayoutOutletContext>(
-    () => ({ aboutScrollProgress }),
+    () => ({ aboutScrollProgress, setReadingBookId }),
     [aboutScrollProgress],
   );
 
   return (
     <div className="layout-cosmic min-h-screen text-[var(--ink)]" data-scene={sceneMode}>
-      <CosmicBackdrop scene={sceneMode} progress={aboutScrollProgress} reduceMotion={reduceMotion} />
+      <CosmicBackdrop
+        scene={sceneMode}
+        progress={aboutScrollProgress}
+        reduceMotion={reduceMotion}
+        readingBookId={readingBookId}
+      />
 
       <header className="site-header">
         <div className={`mx-auto flex ${containerWidth} flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4`}>
